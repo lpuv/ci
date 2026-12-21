@@ -55,6 +55,14 @@ jobs:
               "trusted=\($local and $human)",
               "approve=\($local and .user.login != "talusbot")",
               "own=\(.user.login == "talusbot")"' >> "$GITHUB_OUTPUT"
+
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" --jq '.[] | .author.login // "?"' |
+            tail -n 1 | sed 's/^/last_author=/' >> "$GITHUB_OUTPUT"
+          {
+            echo "voice<<VOICE_EOF"
+            gh api repos/lpuv/ci/contents/personality.md -H 'Accept: application/vnd.github.raw'
+            echo "VOICE_EOF"
+          } >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number || github.event.issue.number }}
@@ -139,6 +147,11 @@ jobs:
             problem or breaking change that should be fixed before merging. Use
             "comment" if you are unsure or could not check something important.
 
+            Who you are:
+            ${{ steps.pr.outputs.voice }}
+            Use that voice in `summary` only, and lightly. Keep findings, titles,
+            fixes and the verdict plain and precise.
+            
             Fill in the other fields like this:
             - summary: one to three sentences on what the PR does and your
               overall take.
@@ -183,6 +196,6 @@ jobs:
           GH_TOKEN: ${{ secrets.TALUSBOT_TOKEN }}
           OUT: ${{ steps.claude.outputs.structured_output }}
           SHA: ${{ steps.pr.outputs.sha }}
-          APPROVE: ${{ steps.pr.outputs.approve == 'true' && steps.ci.outputs.ok == 'true' }}
+          APPROVE: ${{ steps.pr.outputs.approve == 'true' && steps.ci.outputs.ok == 'true' && steps.pr.outputs.last_author != 'talusbot' }}
           OWN: ${{ steps.pr.outputs.own }}
           PR: ${{ github.event.pull_request.number || github.event.issue.number }}
