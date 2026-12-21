@@ -46,6 +46,6 @@ def attached: $inline and .line > 0;
         + "\n````"
         | fold("🤖 Prompt for AI agents")
        else empty end),
-      "---\n<sub>Reviewed `\($sha[:7])` · comment `/review` to run again</sub>"
+      "---\n<sub>Reviewed `\($sha[:7])` · comment `/review` to run again\(if ($f | length) > 0 then ", or `@talusbot fix these` to have them fixed" else "" end)</sub>"
     ] | join("\n\n"))
   }
