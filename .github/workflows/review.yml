@@ -63,11 +63,14 @@ jobs:
             how this repo uses the package, and cite the affected code. Say so if
             the notes are missing.
 
-            Return a markdown review citing file:line, or say you found nothing.
+            Set verdict to "request_changes" only for a confirmed bug, security
+            problem or breaking change that should be fixed before merging. Use
+            "comment" for anything minor or uncertain, or if you found nothing.
+            In review, write markdown citing file:line, or say you found nothing.
           claude_args: |
             --model claude-opus-5-6
             --allowedTools "Read,Grep,Glob,Bash(gh pr diff:*),Bash(gh pr view:*)"
-            --json-schema '{"type":"object","properties":{"review":{"type":"string"}},"required":["review"]}'
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["request_changes","comment"]},"review":{"type":"string"}},"required":["verdict","review"]}'
       - name: Post as talusbot
         run: |
           jq -er .review <<<"$OUT" > "$RUNNER_TEMP/review.md"
