@@ -88,6 +88,10 @@ jobs:
             Verify what you can with the tools you have. Only mention something
             you could not check if it could change the verdict.
 
+            If a workflow in this repo builds or tests the affected code on pull
+            requests, leave that to CI. Don't withhold approval just because you
+            couldn't run it yourself.
+            
             Set verdict to "approve" if the PR is good to merge, even if you have
             minor suggestions. Set it to "request_changes" only for a confirmed bug, security
             problem or breaking change that should be fixed before merging. Use
